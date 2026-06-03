@@ -1,0 +1,1015 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --bg2: #13161e; --bg3: #1a1e28; --bg4: #1f2435;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0; --muted: #6b7280; --muted2: #9ca3af;
+    --green: #00e5a0; --green2: #00b87d; --red: #ff4d6d;
+    --amber: #f59e0b; --blue: #3b82f6; --purple: #a78bfa;
+    --font: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+  .header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--green), var(--blue)); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .logo-text { font-size: 14px; font-weight: 700; letter-spacing: 0.05em; }
+  .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+  .nav { display: flex; gap: 2px; }
+  .nav-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-family: var(--font); letter-spacing: 0.05em; transition: all 0.15s; }
+  .nav-btn:hover { color: var(--text); background: var(--bg3); }
+  .nav-btn.active { color: var(--green); background: rgba(0,229,160,0.08); }
+  .main { flex: 1; padding: 20px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .section-title { font-size: 10px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card-sm { padding: 12px 14px; }
+  .kpi-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .kpi-label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .kpi-value { font-size: 19px; font-weight: 700; color: var(--text); line-height: 1; }
+  .kpi-sub { font-size: 10px; color: var(--muted2); margin-top: 4px; }
+  .kpi-green { color: var(--green); } .kpi-red { color: var(--red); } .kpi-amber { color: var(--amber); } .kpi-blue { color: var(--blue); } .kpi-muted { color: var(--muted2); }
+  label { font-size: 11px; color: var(--muted2); display: block; margin-bottom: 4px; letter-spacing: 0.05em; }
+  input, select { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); padding: 8px 10px; font-family: var(--font); font-size: 12px; outline: none; transition: border 0.15s; }
+  input:focus, select:focus { border-color: var(--green); }
+  select option { background: var(--bg3); }
+  .btn { background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); padding: 8px 16px; font-family: var(--font); font-size: 11px; cursor: pointer; transition: all 0.15s; letter-spacing: 0.05em; }
+  .btn:hover { border-color: var(--green); color: var(--green); }
+  .btn-primary { background: var(--green); color: var(--bg); border-color: var(--green); font-weight: 700; }
+  .btn-primary:hover { background: var(--green2); border-color: var(--green2); color: var(--bg); }
+  .btn-danger { border-color: var(--red); color: var(--red); }
+  .btn-danger:hover { background: rgba(255,77,109,0.1); }
+  .gps-box { border-radius: 12px; padding: 20px; text-align: center; border: 2px solid; margin-bottom: 16px; }
+  .gps-green { background: rgba(0,229,160,0.05); border-color: rgba(0,229,160,0.3); }
+  .gps-amber { background: rgba(245,158,11,0.05); border-color: rgba(245,158,11,0.3); }
+  .gps-red { background: rgba(255,77,109,0.05); border-color: rgba(255,77,109,0.3); }
+  .gps-icon { font-size: 28px; margin-bottom: 6px; }
+  .gps-state { font-size: 16px; font-weight: 700; letter-spacing: 0.08em; }
+  .gps-detail { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+  .trade-table { width: 100%; border-collapse: collapse; }
+  .trade-table th { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 500; }
+  .trade-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .trade-table tr:hover td { background: var(--bg3); }
+  .pos { color: var(--green); } .neg { color: var(--red); }
+  .insight-box { background: var(--bg3); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; font-size: 12px; line-height: 1.6; color: var(--muted2); }
+  .insight-box.warn { border-left-color: var(--amber); }
+  .insight-box.danger { border-left-color: var(--red); }
+  .progress-bar { background: var(--bg4); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.5s; }
+  .chart-wrap { position: relative; width: 100%; }
+  .mc-percentile { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .mc-label { font-size: 11px; color: var(--muted2); }
+  .mc-value { font-size: 14px; font-weight: 600; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-group { margin-bottom: 12px; }
+  .tab-group { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab { background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px 14px; font-size: 11px; font-family: var(--font); border-bottom: 2px solid transparent; transition: all 0.15s; margin-bottom: -1px; letter-spacing: 0.05em; }
+  .tab.active { color: var(--green); border-bottom-color: var(--green); }
+  .tab:hover:not(.active) { color: var(--text); }
+  textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); padding: 8px 10px; font-family: var(--font); font-size: 12px; outline: none; resize: none; }
+  .tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; }
+  .tag-long { background: rgba(0,229,160,0.1); color: var(--green); }
+  .tag-short { background: rgba(255,77,109,0.1); color: var(--red); }
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .status-green { background: rgba(0,229,160,0.12); color: var(--green); border: 1px solid rgba(0,229,160,0.25); }
+  .status-amber { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+  .status-red { background: rgba(255,77,109,0.12); color: var(--red); border: 1px solid rgba(255,77,109,0.25); }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <div class="logo-icon">📈</div>
+    <div>
+      <div class="logo-text">TRADING GOAL TRACKER PRO</div>
+      <div class="logo-sub">GPS FINANCIERO · INTERÉS COMPUESTO · MONTE CARLO</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">DASHBOARD</button>
+    <button class="nav-btn" onclick="showPage('setup',this)">PLAN</button>
+    <button class="nav-btn" onclick="showPage('trades',this)">TRADES</button>
+    <button class="nav-btn" onclick="showPage('gps',this)">GPS</button>
+    <button class="nav-btn" onclick="showPage('montecarlo',this)">MONTE CARLO</button>
+    <button class="nav-btn" onclick="showPage('charts',this)">GRÁFICOS</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="section-title">Estado del plan — resumen ejecutivo</div>
+  <div id="intelligence-box" style="margin-bottom:14px;"></div>
+  <div id="kpi-grid" style="display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:12px;"></div>
+  <!-- progress bar lives here, rendered once, updated in-place -->
+  <div id="progress-row" style="background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+      <span style="font-size:10px; letter-spacing:0.12em; color:var(--muted); text-transform:uppercase;">Progreso al objetivo</span>
+      <span id="progress-pct-label" style="font-size:11px; font-weight:600; color:var(--green);">0.00%</span>
+    </div>
+    <div class="progress-bar"><div id="progress-fill-bar" class="progress-fill" style="width:0%"></div></div>
+    <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:10px; color:var(--muted);">
+      <span id="progress-left-label">$0.00</span>
+      <span id="progress-right-label">$0.00</span>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:12px;">
+    <div class="card" id="gps-summary"></div>
+    <div class="card" id="needed-summary"></div>
+  </div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="section-title">Equity curve — real vs objetivo</div>
+    <div class="chart-wrap" style="height:210px;"><canvas id="dash-equity-chart" role="img" aria-label="Equity curve real vs objetivo"></canvas></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="section-title">Distribución de trades</div>
+      <div class="chart-wrap" style="height:150px;"><canvas id="dash-dist-chart" role="img" aria-label="Distribución de resultados"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Colchón de seguridad</div>
+      <div id="cushion-summary"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAN -->
+<div id="page-setup" class="page">
+  <div class="section-title">Módulo 1 — configuración del plan</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="section-title">Parámetros</div>
+      <div class="form-row">
+        <div class="form-group"><label>Capital Inicial (USDC)</label><input type="number" id="cfg-initial" value="100" oninput="recalcPlan()"></div>
+        <div class="form-group"><label>Capital Objetivo (USDC)</label><input type="number" id="cfg-target" value="10000" oninput="recalcPlan()"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fecha Inicio</label><input type="date" id="cfg-start" oninput="recalcPlan()"></div>
+        <div class="form-group"><label>Fecha Objetivo</label><input type="date" id="cfg-end" oninput="recalcPlan()"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Trades Estimados</label><input type="number" id="cfg-trades" value="183" oninput="recalcPlan()"></div>
+        <div class="form-group"><label>Comisión / Trade (%)</label><input type="number" id="cfg-commission" value="0.05" step="0.01" oninput="recalcPlan()"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Funding Estimado (%)</label><input type="number" id="cfg-funding" value="0.01" step="0.01" oninput="recalcPlan()"></div>
+        <div class="form-group"><label>Slippage Estimado (%)</label><input type="number" id="cfg-slippage" value="0.02" step="0.01" oninput="recalcPlan()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Rendimientos calculados</div>
+      <div id="plan-metrics"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRADES -->
+<div id="page-trades" class="page">
+  <div class="section-title">Módulo 2 — registro de trades</div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="section-title">Agregar trade</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr 2fr auto; gap:10px; align-items:end;">
+      <div><label>Fecha</label><input type="date" id="trade-date"></div>
+      <div><label>Activo</label><input type="text" id="trade-asset" value="BTC/USDC"></div>
+      <div><label>Dirección</label><select id="trade-dir"><option value="long">LONG</option><option value="short">SHORT</option></select></div>
+      <div><label>Resultado (%)</label><input type="number" id="trade-pct" placeholder="+2.5" step="0.1"></div>
+      <div><label>Notas</label><input type="text" id="trade-notes" placeholder="Opcional"></div>
+      <div><button class="btn btn-primary" onclick="addTrade()">+ AGREGAR</button></div>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+      <button class="btn" onclick="loadSampleTrades()" style="font-size:10px; padding:5px 10px;">📂 Cargar ejemplo</button>
+      <span style="font-size:11px; color:var(--muted);">Capital actual: <span id="trade-capital-display" style="color:var(--green); font-weight:600;">$100.00</span></span>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <span style="font-size:10px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase;">Historial de trades</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-danger" onclick="clearTrades()" style="font-size:10px; padding:4px 10px;">🗑 Limpiar</button>
+        <button class="btn" onclick="exportCSV()" style="font-size:10px; padding:4px 10px;">⬇ CSV</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="trade-table">
+        <thead><tr>
+          <th>#</th><th>Fecha</th><th>Activo</th><th>Dir</th>
+          <th>Resultado %</th><th>Resultado $</th><th>Capital</th><th>vs Objetivo</th><th>Notas</th><th></th>
+        </tr></thead>
+        <tbody id="trade-tbody"></tbody>
+      </table>
+    </div>
+    <div id="trade-empty" style="text-align:center; padding:36px; color:var(--muted); font-size:12px;">Sin trades registrados. Agrega uno o carga el ejemplo.</div>
+  </div>
+</div>
+
+<!-- GPS -->
+<div id="page-gps" class="page">
+  <div class="section-title">Módulos 3–5 — GPS financiero + colchón de seguridad</div>
+  <div class="grid2" style="margin-bottom:12px;">
+    <div>
+      <div class="card" style="margin-bottom:12px;" id="gps-main-card"></div>
+      <div class="card" id="needed-main-card"></div>
+    </div>
+    <div class="card" id="cushion-main-card"></div>
+  </div>
+  <div class="card">
+    <div class="section-title">Simulaciones de escenario</div>
+    <div id="scenarios-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;"></div>
+  </div>
+</div>
+
+<!-- MONTE CARLO -->
+<div id="page-montecarlo" class="page">
+  <div class="section-title">Módulo 6 — simulación Monte Carlo (10 000 escenarios)</div>
+  <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+    <div id="mc-stats-cards" style="display:flex; gap:10px; flex:1; flex-wrap:wrap;"></div>
+    <button class="btn btn-primary" onclick="runMonteCarlo()" style="white-space:nowrap;">▶ Ejecutar simulación</button>
+  </div>
+  <div class="grid2" style="margin-bottom:14px;">
+    <div class="card"><div class="section-title">Percentiles — capital final</div><div id="mc-percentiles"></div></div>
+    <div class="card"><div class="section-title">Probabilidades</div><div id="mc-probabilities"></div></div>
+  </div>
+  <div class="card">
+    <div class="section-title">Fan chart — 50 paths representativos</div>
+    <div class="chart-wrap" style="height:270px;"><canvas id="mc-chart" role="img" aria-label="Monte Carlo fan chart"></canvas></div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div id="page-charts" class="page">
+  <div class="section-title">Módulo 8 — gráficos analíticos</div>
+  <div class="tab-group">
+    <button class="tab active" onclick="showChartTab('equity',this)">Equity Curve</button>
+    <button class="tab" onclick="showChartTab('drawdown',this)">Drawdown</button>
+    <button class="tab" onclick="showChartTab('histogram',this)">Distribución</button>
+    <button class="tab" onclick="showChartTab('calendar',this)">Resultado por Trade</button>
+  </div>
+  <div id="chart-equity" class="chart-tab"><div class="card"><div class="chart-wrap" style="height:300px;"><canvas id="full-equity" role="img" aria-label="Equity curve completa"></canvas></div></div></div>
+  <div id="chart-drawdown" class="chart-tab" style="display:none;"><div class="card"><div class="chart-wrap" style="height:300px;"><canvas id="full-drawdown" role="img" aria-label="Drawdown chart"></canvas></div></div></div>
+  <div id="chart-histogram" class="chart-tab" style="display:none;"><div class="card"><div class="chart-wrap" style="height:300px;"><canvas id="full-histogram" role="img" aria-label="Histograma de resultados"></canvas></div></div></div>
+  <div id="chart-calendar" class="chart-tab" style="display:none;"><div class="card"><div class="chart-wrap" style="height:300px;"><canvas id="full-bar" role="img" aria-label="Resultados por trade"></canvas></div></div></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const state = {
+  plan: { initial:100, target:10000, startDate:'', endDate:'', totalTrades:183, commission:0.05, funding:0.01, slippage:0.02, days:183, requiredPerTrade:0, dailyRequired:0, weeklyRequired:0, monthlyRequired:0 },
+  trades: [],
+  mc: null
+};
+const charts = {};
+
+// ─── FORMAT HELPERS ──────────────────────────────────────────────────────────
+// Money: always 2 decimals, comma thousands  →  $1,234.56
+function fmtUSD(v) {
+  return '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+// Signed money: +$12.34 / -$12.34
+function fmtUSDSigned(v) {
+  return (v >= 0 ? '+' : '-') + fmtUSD(v);
+}
+// Percent trade result (2 dec): +2.55% / -1.80%
+function fmtPct2(v) {
+  return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+// Percent with 3 dec for per-trade required  →  2.550%
+function fmtPct3(v) {
+  return (v >= 0 ? '+' : '') + v.toFixed(3) + '%';
+}
+// Percent with 1 dec for GPS/diff display
+function fmtPct1(v) {
+  return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+}
+// Plain number, no sign, 2 dec
+function fmtNum(v, dec=2) { return v.toFixed(dec); }
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'gps') renderGPS();
+  if (page === 'montecarlo') renderMonteCarloPage();
+  if (page === 'charts') { setTimeout(() => renderFullEquity(), 50); }
+}
+
+function showChartTab(tab, btn) {
+  document.querySelectorAll('.chart-tab').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('chart-' + tab).style.display = 'block';
+  if (btn) btn.classList.add('active');
+  setTimeout(() => {
+    if (tab === 'equity') renderFullEquity();
+    if (tab === 'drawdown') renderFullDrawdown();
+    if (tab === 'histogram') renderFullHistogram();
+    if (tab === 'calendar') renderFullBar();
+  }, 50);
+}
+
+// ─── PLAN ────────────────────────────────────────────────────────────────────
+function recalcPlan() {
+  const p = state.plan;
+  p.initial    = parseFloat(document.getElementById('cfg-initial').value)    || 100;
+  p.target     = parseFloat(document.getElementById('cfg-target').value)     || 10000;
+  p.totalTrades= parseInt  (document.getElementById('cfg-trades').value)     || 183;
+  p.commission = parseFloat(document.getElementById('cfg-commission').value) || 0.05;
+  p.funding    = parseFloat(document.getElementById('cfg-funding').value)    || 0.01;
+  p.slippage   = parseFloat(document.getElementById('cfg-slippage').value)   || 0.02;
+  const s = document.getElementById('cfg-start').value;
+  const e = document.getElementById('cfg-end').value;
+  p.startDate = s; p.endDate = e;
+  if (s && e) {
+    p.days = Math.max(1, Math.round((new Date(e) - new Date(s)) / 86400000));
+  }
+  const totalCost  = (p.commission + p.funding + p.slippage) / 100;
+  const grossPerT  = Math.pow(p.target / p.initial, 1 / p.totalTrades) - 1;
+  p.requiredPerTrade = (grossPerT + totalCost) * 100;
+  const dailyR       = Math.pow(p.target / p.initial, 1 / p.days) - 1;
+  p.dailyRequired    = dailyR * 100;
+  p.weeklyRequired   = (Math.pow(1 + dailyR, 7)  - 1) * 100;
+  p.monthlyRequired  = (Math.pow(1 + dailyR, 30) - 1) * 100;
+  renderPlanMetrics();
+  renderDashboard();
+}
+
+function renderPlanMetrics() {
+  const p = state.plan;
+  const rows = [
+    ['Rendimiento por Trade',    fmtPct3(p.requiredPerTrade),  'green'],
+    ['Rendimiento Diario',       fmtPct3(p.dailyRequired),     'blue'],
+    ['Rendimiento Semanal',      fmtPct2(p.weeklyRequired),    'blue'],
+    ['Rendimiento Mensual',      fmtPct2(p.monthlyRequired),   'blue'],
+    ['Multiplicador Total',      (p.target/p.initial).toFixed(0)+'x','amber'],
+    ['Duración',                 p.days+' días',               'muted'],
+    ['Trades Planificados',      p.totalTrades,                'muted'],
+    ['Costo Total / Trade',      fmtPct2(p.commission+p.funding+p.slippage),'red'],
+  ];
+  document.getElementById('plan-metrics').innerHTML = rows.map(([lbl,val,c]) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+      <span style="font-size:11px; color:var(--muted2);">${lbl}</span>
+      <span style="font-size:14px; font-weight:700; color:var(--${c === 'muted' ? 'muted2' : c})">${val}</span>
+    </div>`).join('');
+}
+
+// ─── DERIVED ─────────────────────────────────────────────────────────────────
+function getCurrentCapital() {
+  let cap = state.plan.initial;
+  for (const t of state.trades) cap *= (1 + t.pct / 100);
+  return cap;
+}
+function getExpectedCapital(n) {
+  return state.plan.initial * Math.pow(1 + state.plan.requiredPerTrade / 100, n);
+}
+function getCompoundReturn() {
+  return (getCurrentCapital() / state.plan.initial - 1) * 100;
+}
+function getAveragePerTrade() {
+  if (!state.trades.length) return 0;
+  return (Math.pow(1 + getCompoundReturn() / 100, 1 / state.trades.length) - 1) * 100;
+}
+function getStats() {
+  const T = state.trades;
+  if (!T.length) return { winRate:0, profitFactor:0, avgGain:0, avgLoss:0, maxDD:0, avgDD:0 };
+  const wins   = T.filter(t => t.pct > 0);
+  const losses = T.filter(t => t.pct < 0);
+  const winRate     = wins.length / T.length * 100;
+  const avgGain     = wins.length   ? wins.reduce  ((a,t) => a+t.pct,0)/wins.length   : 0;
+  const avgLoss     = losses.length ? losses.reduce((a,t) => a+t.pct,0)/losses.length : 0;
+  const grossGain   = wins.reduce  ((a,t) => a+t.pct,0);
+  const grossLoss   = Math.abs(losses.reduce((a,t) => a+t.pct,0));
+  const profitFactor = grossLoss > 0 ? grossGain/grossLoss : grossGain > 0 ? 999 : 0;
+  let peak = state.plan.initial, cap = state.plan.initial, maxDD = 0; const dds = [];
+  for (const t of T) {
+    cap *= (1 + t.pct/100);
+    if (cap > peak) peak = cap;
+    const dd = (peak - cap) / peak * 100;
+    dds.push(dd); if (dd > maxDD) maxDD = dd;
+  }
+  const avgDD = dds.reduce((a,b) => a+b,0) / (dds.length||1);
+  return { winRate, profitFactor, avgGain, avgLoss, maxDD, avgDD };
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function renderDashboard() {
+  renderKPIs();
+  renderProgressBar();   // separate, stable element
+  renderIntelligence();
+  renderGPSSummary();
+  renderNeededSummary();
+  renderCushionSummary();
+  renderDashEquityChart();
+  renderDashDistChart();
+}
+
+function renderKPIs() {
+  const el = document.getElementById('kpi-grid');
+  if (!el) return;
+  const p = state.plan;
+  const curr = getCurrentCapital();
+  const stats = getStats();
+  const avgT  = getAveragePerTrade();
+  const n     = state.trades.length;
+  const pf    = stats.profitFactor > 999 ? '∞' : fmtNum(stats.profitFactor);
+
+  const kpis = [
+    { label:'Capital Actual',    value: fmtUSD(curr),                               sub:'inicio: '+fmtUSD(p.initial),                        c: curr >= p.initial ? 'green' : 'red'  },
+    { label:'Objetivo Final',    value: fmtUSD(p.target),                           sub:fmtPct1((curr/p.initial-1)*100)+' retorno total',     c:'blue'  },
+    { label:'Retorno Compuesto', value: fmtPct2(getCompoundReturn()),                sub: n+' trades realizados',                              c: getCompoundReturn() >= 0 ? 'green':'red' },
+    { label:'Win Rate',          value: fmtNum(stats.winRate,1)+'%',                sub:'PF: '+pf,                                            c: stats.winRate>=55?'green':stats.winRate>=45?'amber':'red' },
+    { label:'Promedio / Trade',  value: fmtPct3(avgT),                              sub:'objetivo: '+fmtPct3(p.requiredPerTrade),              c: avgT>=p.requiredPerTrade?'green':avgT>=p.requiredPerTrade*0.8?'amber':'red' },
+    { label:'Trades Restantes',  value: String(p.totalTrades - n),                  sub:'de '+p.totalTrades+' totales',                       c:'blue'  },
+    { label:'Max Drawdown',      value: fmtNum(stats.maxDD)+'%',                    sub:'avg DD: '+fmtNum(stats.avgDD)+'%',                   c: stats.maxDD<10?'green':stats.maxDD<20?'amber':'red' },
+    { label:'Profit Factor',     value: pf,                                         sub:'avg ganancia: '+fmtPct2(stats.avgGain),              c: stats.profitFactor>=2?'green':stats.profitFactor>=1.2?'amber':'red' },
+    { label:'Avg Ganancia',      value: fmtPct2(stats.avgGain),                    sub:'avg pérdida: '+fmtPct2(stats.avgLoss),               c:'green' },
+    { label:'Días Transcurridos',value: String(getDaysElapsed()),                   sub:'de '+p.days+' totales',                              c:'muted' },
+  ];
+  el.innerHTML = kpis.map(k => `
+    <div class="kpi-card">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value kpi-${k.c}">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+}
+
+// ── PROGRESS BAR: updates the stable DOM element, never appends ──────────────
+function renderProgressBar() {
+  const p    = state.plan;
+  const curr = getCurrentCapital();
+  const raw  = (curr - p.initial) / (p.target - p.initial) * 100;
+  const pct  = Math.min(100, Math.max(0, raw));
+
+  const fillEl  = document.getElementById('progress-fill-bar');
+  const pctEl   = document.getElementById('progress-pct-label');
+  const leftEl  = document.getElementById('progress-left-label');
+  const rightEl = document.getElementById('progress-right-label');
+
+  if (!fillEl) return;
+  fillEl.style.width   = pct.toFixed(2) + '%';
+  pctEl.textContent    = pct.toFixed(2) + '%';
+  leftEl.textContent   = fmtUSD(curr) + ' actual';
+  rightEl.textContent  = fmtUSD(p.target) + ' objetivo';
+}
+
+function getDaysElapsed() {
+  if (!state.plan.startDate) return 0;
+  return Math.max(0, Math.round((Date.now() - new Date(state.plan.startDate)) / 86400000));
+}
+
+function renderIntelligence() {
+  const el = document.getElementById('intelligence-box');
+  if (!el) return;
+  el.innerHTML = generateInsights().map(m => `<div class="insight-box ${m.type}">${m.text}</div>`).join('');
+}
+
+function generateInsights() {
+  const msgs = [];
+  const p = state.plan; const n = state.trades.length;
+  if (!n) { msgs.push({type:'', text:'🚀 Configura tu plan y comienza a registrar trades para ver el análisis en tiempo real.'}); return msgs; }
+  const curr = getCurrentCapital();
+  const exp  = getExpectedCapital(n);
+  const diff = (curr - exp) / exp * 100;
+  const avg  = getAveragePerTrade();
+  const stats= getStats();
+  const rem  = p.totalTrades - n;
+  if (diff > 10)  msgs.push({type:'',      text:`📈 Estás ${fmtPct1(diff)} por encima del plan. Capital: ${fmtUSD(curr)} vs esperado ${fmtUSD(exp)}.`});
+  else if (diff < -15) msgs.push({type:'danger', text:`⚠️ Estás ${fmtPct1(Math.abs(diff))} por debajo del plan. Capital: ${fmtUSD(curr)} vs esperado ${fmtUSD(exp)}.`});
+  if (avg > p.requiredPerTrade * 1.8) msgs.push({type:'', text:`🔥 Tu promedio (${fmtPct3(avg)}) supera ampliamente el objetivo (${fmtPct3(p.requiredPerTrade)}).`});
+  if (stats.maxDD > 20) msgs.push({type:'danger', text:`🔴 Drawdown máximo de ${fmtNum(stats.maxDD)}%. Revisa gestión de riesgo.`});
+  const c = calcCushion();
+  if (c.slCount > 0) msgs.push({type: c.slCount > 5 ? '' : 'warn', text:`🛡️ Puedes absorber ~${c.slCount} SL consecutivos de -${c.slSize}% sin salir del plan.`});
+  if (rem > 0 && n >= 3) {
+    const need = (Math.pow(p.target / curr, 1/rem) - 1) * 100;
+    const typ  = need < p.requiredPerTrade * 0.9 ? '' : need < p.requiredPerTrade * 1.3 ? 'warn' : 'danger';
+    msgs.push({type: typ, text:`🎯 Necesitas ${fmtPct3(need)} por trade desde ahora (${rem} restantes).`});
+  }
+  return msgs;
+}
+
+function renderGPSSummary() {
+  const el = document.getElementById('gps-summary'); if (!el) return;
+  const n = state.trades.length;
+  const curr = getCurrentCapital();
+  const exp  = getExpectedCapital(n);
+  const diff = curr - exp;
+  const diffPct = exp > 0 ? diff / exp * 100 : 0;
+  let status, cls, icon;
+  if (diffPct >  10) { status='ADELANTADO';           cls='green'; icon='🟢'; }
+  else if (diffPct >= -5)  { status='EN LÍNEA';       cls='green'; icon='🟡'; }
+  else if (diffPct >= -15) { status='LEVEM. RETRASADO';cls='amber'; icon='🟠'; }
+  else                     { status='RETRASADO';       cls='red';   icon='🔴'; }
+  const teq = state.plan.requiredPerTrade > 0 ? Math.abs(diffPct / state.plan.requiredPerTrade) : 0;
+  el.innerHTML = `
+    <div class="section-title">GPS Financiero</div>
+    <div class="gps-box gps-${cls}">
+      <div class="gps-icon">${icon}</div>
+      <div class="gps-state" style="color:var(--${cls})">${status}</div>
+      <div class="gps-detail">Real: <strong>${fmtUSD(curr)}</strong> · Esperado: <strong>${fmtUSD(exp)}</strong></div>
+      <div style="margin-top:8px; font-size:14px; font-weight:700; color:var(--${cls})">${fmtPct1(diffPct)} · ${fmtUSDSigned(diff)}</div>
+      ${n > 0 ? `<div class="gps-detail" style="margin-top:4px;">≈ ${teq.toFixed(1)} trades ${diff >= 0 ? 'adelante':'detrás'} del plan</div>` : ''}
+    </div>`;
+}
+
+function renderNeededSummary() {
+  const el = document.getElementById('needed-summary'); if (!el) return;
+  const p   = state.plan;
+  const curr= getCurrentCapital();
+  const rem = p.totalTrades - state.trades.length;
+  if (rem <= 0) { el.innerHTML = `<div class="section-title">Promedio Necesario</div><div style="color:var(--green);text-align:center;padding:20px;">✅ Plan completado</div>`; return; }
+  const needed = (Math.pow(p.target / curr, 1/rem) - 1) * 100;
+  let status, cls;
+  if (needed < p.requiredPerTrade * 0.9) { status='🟢 Excelente'; cls='green'; }
+  else if (needed < p.requiredPerTrade * 1.2) { status='🟡 Bien'; cls='amber'; }
+  else { status='🔴 Riesgo'; cls='red'; }
+  el.innerHTML = `
+    <div class="section-title">Promedio Necesario Restante</div>
+    <div style="text-align:center; padding:10px 0;">
+      <div style="font-size:30px; font-weight:700; color:var(--${cls}); margin-bottom:4px;">${fmtPct3(needed)}</div>
+      <div style="font-size:11px; color:var(--muted2)">necesario por trade · ${rem} restantes</div>
+      <div class="status-badge status-${cls==='green'?'green':cls==='amber'?'amber':'red'}" style="margin:10px auto; display:inline-flex;">${status}</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; margin-top:8px;">
+        <div style="background:var(--bg3);border-radius:8px;padding:8px;">
+          <div style="font-size:15px;font-weight:600;color:var(--muted2);">${fmtPct3(p.requiredPerTrade)}</div>
+          <div style="font-size:10px;color:var(--muted);">Plan original</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:8px;">
+          <div style="font-size:15px;font-weight:600;color:var(--${cls});">${fmtPct3(needed)}</div>
+          <div style="font-size:10px;color:var(--muted);">Desde ahora</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function calcCushion() {
+  const p   = state.plan;
+  const curr= getCurrentCapital();
+  const rem = p.totalTrades - state.trades.length;
+  if (rem <= 0) return { slCount:0, slSize:4, beCount:0 };
+  const slSize = 4;
+  let slCount=0, testCap=curr;
+  for (let i=0; i<rem; i++) {
+    testCap *= (1 - slSize/100);
+    const left = rem - i - 1; if (!left) break;
+    if ((Math.pow(p.target/testCap, 1/left)-1)*100 > p.requiredPerTrade*2.5) break;
+    slCount++;
+  }
+  let beCount=0; testCap=curr;
+  for (let i=0; i<rem; i++) {
+    const left = rem - i - 1; if (!left) break;
+    if ((Math.pow(p.target/testCap, 1/left)-1)*100 > p.requiredPerTrade*1.5) break;
+    beCount++;
+  }
+  return { slCount, slSize, beCount };
+}
+
+function renderCushionSummary() {
+  const el = document.getElementById('cushion-summary'); if (!el) return;
+  const c   = calcCushion();
+  const avg = getAveragePerTrade();
+  const p   = state.plan;
+  el.innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+      <div class="kpi-card card-sm">
+        <div class="kpi-label">SL soportables</div>
+        <div class="kpi-value kpi-${c.slCount>5?'green':c.slCount>2?'amber':'red'}">${c.slCount}</div>
+        <div class="kpi-sub">de -${c.slSize}% c/u</div>
+      </div>
+      <div class="kpi-card card-sm">
+        <div class="kpi-label">Breakeven soportables</div>
+        <div class="kpi-value kpi-${c.beCount>10?'green':'amber'}">${c.beCount}</div>
+        <div class="kpi-sub">trades a 0%</div>
+      </div>
+    </div>
+    <div class="insight-box" style="font-size:11px;">
+      Promedio actual: <strong style="color:var(--green)">${fmtPct3(avg)}</strong> · Objetivo: <strong style="color:var(--muted2)">${fmtPct3(p.requiredPerTrade)}</strong><br>
+      Margen extra: <strong style="color:var(--amber)">${fmtPct3(Math.max(0, avg - p.requiredPerTrade))}</strong> por trade
+    </div>`;
+}
+
+// ─── TRADES ──────────────────────────────────────────────────────────────────
+function addTrade() {
+  const date  = document.getElementById('trade-date').value || new Date().toISOString().split('T')[0];
+  const asset = document.getElementById('trade-asset').value || 'BTC/USDC';
+  const dir   = document.getElementById('trade-dir').value;
+  const pct   = parseFloat(document.getElementById('trade-pct').value);
+  const notes = document.getElementById('trade-notes').value;
+  if (isNaN(pct)) { alert('Ingresa un porcentaje válido'); return; }
+  const capBefore = getCurrentCapital();
+  state.trades.push({ date, asset, dir, pct, usd: capBefore*(pct/100), notes, id: Date.now() });
+  document.getElementById('trade-pct').value = '';
+  renderTradeTable();
+  renderDashboard();
+}
+
+function renderTradeTable() {
+  const tbody = document.getElementById('trade-tbody');
+  const empty = document.getElementById('trade-empty');
+  const capEl = document.getElementById('trade-capital-display');
+  const curr  = getCurrentCapital();
+  if (capEl) capEl.textContent = fmtUSD(curr);
+  if (!state.trades.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  let cap = state.plan.initial;
+  tbody.innerHTML = state.trades.map((t, i) => {
+    cap *= (1 + t.pct/100);
+    const exp = getExpectedCapital(i+1);
+    const vs  = cap - exp;
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td>${t.date}</td>
+      <td style="color:var(--muted2)">${t.asset}</td>
+      <td><span class="tag tag-${t.dir}">${t.dir.toUpperCase()}</span></td>
+      <td class="${t.pct>=0?'pos':'neg'}">${fmtPct2(t.pct)}</td>
+      <td class="${t.usd>=0?'pos':'neg'}">${fmtUSDSigned(t.usd)}</td>
+      <td>${fmtUSD(cap)}</td>
+      <td class="${vs>=0?'pos':'neg'}">${fmtUSDSigned(vs)}</td>
+      <td style="color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;">${t.notes||''}</td>
+      <td><button class="btn btn-danger" style="padding:2px 8px;font-size:10px;" onclick="deleteTrade(${t.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteTrade(id) {
+  state.trades = state.trades.filter(t => t.id !== id);
+  renderTradeTable(); renderDashboard();
+}
+function clearTrades() {
+  if (confirm('¿Eliminar todos los trades?')) { state.trades=[]; renderTradeTable(); renderDashboard(); }
+}
+function loadSampleTrades() {
+  const samples = [
+    {pct:3.2,asset:'BTC/USDC',dir:'long'},{pct:-1.8,asset:'ETH/USDC',dir:'short'},
+    {pct:5.1,asset:'BTC/USDC',dir:'long'},{pct:2.7,asset:'SOL/USDC',dir:'long'},
+    {pct:-3.1,asset:'BTC/USDC',dir:'short'},{pct:8.4,asset:'ETH/USDC',dir:'long'},
+    {pct:1.9,asset:'BTC/USDC',dir:'long'},{pct:4.6,asset:'SOL/USDC',dir:'long'},
+    {pct:-2.2,asset:'BTC/USDC',dir:'short'},{pct:6.3,asset:'ETH/USDC',dir:'long'},
+    {pct:3.8,asset:'BTC/USDC',dir:'long'},{pct:-1.5,asset:'SOL/USDC',dir:'short'},
+    {pct:2.1,asset:'BTC/USDC',dir:'long'},{pct:7.2,asset:'ETH/USDC',dir:'long'},
+    {pct:-4.0,asset:'BTC/USDC',dir:'short'},
+  ];
+  const start = new Date(state.plan.startDate || new Date());
+  state.trades = [];
+  let cap = state.plan.initial;
+  samples.forEach((s,i) => {
+    const d = new Date(start); d.setDate(d.getDate()+i);
+    const usd = cap*(s.pct/100); cap *= (1+s.pct/100);
+    state.trades.push({...s, date:d.toISOString().split('T')[0], notes:'', usd, id:Date.now()+i});
+  });
+  renderTradeTable(); renderDashboard();
+}
+
+// ─── GPS PAGE ────────────────────────────────────────────────────────────────
+function renderGPS() {
+  const p   = state.plan;
+  const curr= getCurrentCapital();
+  const n   = state.trades.length;
+  const exp = getExpectedCapital(n);
+  const diff= curr - exp;
+  const dpct= exp > 0 ? diff/exp*100 : 0;
+  const rem = p.totalTrades - n;
+  let status, cls, icon;
+  if (dpct> 10) { status='ADELANTADO'; cls='green'; icon='🟢'; }
+  else if (dpct >= -5)  { status='EN LÍNEA'; cls='green'; icon='🟡'; }
+  else if (dpct >= -15) { status='LEVEM. RETRASADO'; cls='amber'; icon='🟠'; }
+  else                  { status='RETRASADO'; cls='red'; icon='🔴'; }
+  const teq = p.requiredPerTrade > 0 ? Math.abs(dpct/p.requiredPerTrade) : 0;
+
+  const g = document.getElementById('gps-main-card');
+  if (g) g.innerHTML = `
+    <div class="section-title">GPS Financiero</div>
+    <div class="gps-box gps-${cls}">
+      <div class="gps-icon">${icon}</div>
+      <div class="gps-state" style="color:var(--${cls})">${status}</div>
+      <div class="gps-detail">Real: <strong>${fmtUSD(curr)}</strong> · Esperado: <strong>${fmtUSD(exp)}</strong></div>
+      <div style="margin:10px 0; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center;">
+        <div><div style="font-size:17px;font-weight:700;color:var(--${cls})">${fmtPct1(dpct)}</div><div style="font-size:10px;color:var(--muted)">Dif. %</div></div>
+        <div><div style="font-size:17px;font-weight:700;color:var(--${cls})">${fmtUSDSigned(diff)}</div><div style="font-size:10px;color:var(--muted)">Dif. $</div></div>
+        <div><div style="font-size:17px;font-weight:700;color:var(--blue)">${teq.toFixed(1)}</div><div style="font-size:10px;color:var(--muted)">Trades equiv.</div></div>
+      </div>
+    </div>`;
+
+  const ne = document.getElementById('needed-main-card');
+  if (ne) {
+    const needed = rem > 0 ? (Math.pow(p.target/curr, 1/rem)-1)*100 : 0;
+    let ns, nc;
+    if (needed < p.requiredPerTrade*0.9) { ns='🟢 Excelente'; nc='green'; }
+    else if (needed < p.requiredPerTrade*1.2) { ns='🟡 Bien'; nc='amber'; }
+    else { ns='🔴 Riesgo'; nc='red'; }
+    ne.innerHTML = `
+      <div class="section-title">Promedio Necesario Restante</div>
+      <div style="text-align:center;padding:14px 0;">
+        <div style="font-size:38px;font-weight:700;color:var(--${nc});margin-bottom:4px;">${fmtPct3(needed)}</div>
+        <div style="font-size:11px;color:var(--muted2)">por trade · ${rem} restantes</div>
+        <div class="status-badge status-${nc==='green'?'green':nc==='amber'?'amber':'red'}" style="margin:12px auto;display:inline-flex;">${ns}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;margin-top:8px;">
+          <div style="background:var(--bg3);border-radius:8px;padding:8px;"><div style="font-size:15px;font-weight:600;color:var(--muted2)">${fmtPct3(p.requiredPerTrade)}</div><div style="font-size:10px;color:var(--muted)">Plan original</div></div>
+          <div style="background:var(--bg3);border-radius:8px;padding:8px;"><div style="font-size:15px;font-weight:600;color:var(--${nc})">${fmtPct3(needed)}</div><div style="font-size:10px;color:var(--muted)">Desde ahora</div></div>
+        </div>
+      </div>`;
+  }
+
+  const ce = document.getElementById('cushion-main-card');
+  const avg = getAveragePerTrade();
+  function calcSLN(slPct, lim=999) {
+    let tc=curr, cnt=0;
+    for(let i=0;i<Math.min(rem,lim+5);i++){tc*=(1-slPct/100);const l=rem-i-1;if(!l)break;if((Math.pow(p.target/tc,1/l)-1)*100>p.requiredPerTrade*2.5)break;cnt++;if(cnt>=lim)break;}
+    return cnt;
+  }
+  if (ce) {
+    const c = calcCushion();
+    const scens = [
+      {lbl:'SL de -2%', cnt:calcSLN(2), c:'green'},
+      {lbl:'SL de -4%', cnt:calcSLN(4), c:'amber'},
+      {lbl:'SL de -6%', cnt:calcSLN(6), c:'red'},
+      {lbl:'Breakeven', cnt:c.beCount,   c:'blue'},
+    ];
+    ce.innerHTML = `
+      <div class="section-title">Colchón de Seguridad</div>
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:10px;">Promedio real: <span style="color:var(--green)">${fmtPct3(avg)}</span> · Objetivo: <span style="color:var(--muted2)">${fmtPct3(p.requiredPerTrade)}</span></div>
+      ${scens.map(s=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:12px;color:var(--muted2)">${s.lbl} consecutivos</span>
+          <div><span style="font-size:22px;font-weight:700;color:var(--${s.c})">${s.cnt}</span> <span style="font-size:10px;color:var(--muted)">soportables</span></div>
+        </div>`).join('')}
+      <div class="insight-box" style="font-size:11px;margin-top:10px;">
+        💡 Si el rendimiento necesario supera ${fmtPct2(p.requiredPerTrade*2.5)} se considera fuera del plan.
+      </div>`;
+  }
+
+  const sg = document.getElementById('scenarios-grid');
+  if (sg) {
+    const c = calcCushion();
+    const scs = [
+      {title:'3× SL de -4%',  ok: calcSLN(4,3)>=3,  desc:'Racha perdedora común'},
+      {title:'5× SL de -3%',  ok: calcSLN(3,5)>=5,  desc:'Racha moderada'},
+      {title:'10× BE (0%)',   ok: c.beCount>=10,     desc:'Trades neutrales'},
+      {title:'DD -20% total', ok: calcDDOk(20),      desc:'Drawdown máximo'},
+    ];
+    sg.innerHTML = scs.map(s=>`
+      <div class="card card-sm" style="text-align:center;">
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">${s.title}</div>
+        <div style="font-size:26px;font-weight:700;color:${s.ok?'var(--green)':'var(--red)'};margin:6px 0;">${s.ok?'✓ OK':'✗ RIESGO'}</div>
+        <div style="font-size:10px;color:var(--muted)">${s.desc}</div>
+      </div>`).join('');
+  }
+}
+
+function calcDDOk(ddPct) {
+  const curr   = getCurrentCapital();
+  const after  = curr * (1 - ddPct/100);
+  const rem    = state.plan.totalTrades - state.trades.length;
+  if (!rem) return false;
+  return (Math.pow(state.plan.target/after, 1/rem)-1)*100 <= state.plan.requiredPerTrade*2;
+}
+
+// ─── MONTE CARLO ─────────────────────────────────────────────────────────────
+function randn() {
+  let u=0,v=0;
+  while(!u) u=Math.random(); while(!v) v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+function runMonteCarlo() {
+  const stats    = getStats();
+  const p        = state.plan;
+  const rem      = p.totalTrades - state.trades.length;
+  const startCap = getCurrentCapital();
+  const winRate  = stats.winRate > 0 ? stats.winRate/100 : 0.6;
+  const avgGain  = stats.avgGain > 0 ? stats.avgGain     : p.requiredPerTrade*1.5;
+  const avgLoss  = stats.avgLoss < 0 ? stats.avgLoss     : -p.requiredPerTrade*0.8;
+  const N = 10000; const results=[]; const paths=[];
+  for (let s=0; s<N; s++) {
+    let cap=startCap; const path=[cap];
+    for (let t=0; t<rem; t++) {
+      const win = Math.random() < winRate;
+      const r   = win ? avgGain + randn()*avgGain*0.5 : avgLoss + randn()*Math.abs(avgLoss)*0.5;
+      cap *= (1+r/100);
+      if (s < 50) path.push(cap);
+    }
+    results.push(cap); if (s<50) paths.push(path);
+  }
+  results.sort((a,b)=>a-b);
+  const hit = results.filter(r=>r>=p.target).length;
+  state.mc = {
+    results, paths,
+    p5:  results[Math.floor(N*0.05)],
+    p25: results[Math.floor(N*0.25)],
+    p50: results[Math.floor(N*0.50)],
+    p75: results[Math.floor(N*0.75)],
+    p95: results[Math.floor(N*0.95)],
+    probTarget: hit/N*100,
+    mean: results.reduce((a,b)=>a+b,0)/N,
+    rem, winRate, avgGain, avgLoss
+  };
+  renderMonteCarloPage();
+}
+
+function renderMonteCarloPage() {
+  const mc    = state.mc;
+  const stats = getStats();
+  const p     = state.plan;
+  const pf    = stats.profitFactor>999?'∞':fmtNum(stats.profitFactor);
+
+  const sc = document.getElementById('mc-stats-cards');
+  if (mc) {
+    sc.innerHTML = `
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">P. alcanzar objetivo</div><div class="kpi-value kpi-${mc.probTarget>=70?'green':mc.probTarget>=50?'amber':'red'}">${fmtNum(mc.probTarget,1)}%</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Capital final esperado</div><div class="kpi-value kpi-blue">${fmtUSD(mc.mean)}</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Optimista P95</div><div class="kpi-value kpi-green">${fmtUSD(mc.p95)}</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Pesimista P5</div><div class="kpi-value kpi-red">${fmtUSD(mc.p5)}</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Trades simulados</div><div class="kpi-value kpi-muted">${mc.rem}</div></div>`;
+  } else {
+    sc.innerHTML = `
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Win Rate</div><div class="kpi-value kpi-${stats.winRate>=55?'green':'amber'}">${fmtNum(stats.winRate,1)}%</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Avg Ganancia</div><div class="kpi-value kpi-green">${fmtPct2(stats.avgGain)}</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Avg Pérdida</div><div class="kpi-value kpi-red">${fmtPct2(stats.avgLoss)}</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Max DD</div><div class="kpi-value kpi-amber">${fmtNum(stats.maxDD)}%</div></div>
+      <div class="kpi-card" style="flex:1;"><div class="kpi-label">Profit Factor</div><div class="kpi-value kpi-blue">${pf}</div></div>`;
+  }
+
+  const pe = document.getElementById('mc-percentiles');
+  if (pe && mc) {
+    const rows=[
+      {lbl:'P5  — Pesimista extremo', val:mc.p5,  c:'red'},
+      {lbl:'P25 — Pesimista',         val:mc.p25, c:'amber'},
+      {lbl:'P50 — Mediana',           val:mc.p50, c:'blue'},
+      {lbl:'P75 — Optimista',         val:mc.p75, c:'green'},
+      {lbl:'P95 — Optimista extremo', val:mc.p95, c:'green'},
+    ];
+    pe.innerHTML = rows.map(r=>`<div class="mc-percentile"><span class="mc-label">${r.lbl}</span><span class="mc-value" style="color:var(--${r.c})">${fmtUSD(r.val)}</span></div>`).join('')
+      + `<div class="mc-percentile"><span class="mc-label">Objetivo del plan</span><span class="mc-value" style="color:var(--blue)">${fmtUSD(p.target)}</span></div>`;
+  }
+
+  const prb = document.getElementById('mc-probabilities');
+  if (prb && mc) {
+    const pShort = 100 - mc.probTarget;
+    prb.innerHTML = `
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-size:50px;font-weight:700;color:${mc.probTarget>=70?'var(--green)':mc.probTarget>=50?'var(--amber)':'var(--red)'};line-height:1;">${fmtNum(mc.probTarget,1)}%</div>
+        <div style="font-size:12px;color:var(--muted2);margin:6px 0;">probabilidad de alcanzar ${fmtUSD(p.target)}</div>
+        <div style="height:8px;background:var(--bg4);border-radius:4px;margin:14px 0;overflow:hidden;">
+          <div style="height:100%;width:${mc.probTarget}%;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));border-radius:4px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;">
+          <span style="color:var(--red)">Corto: ${fmtNum(pShort,1)}%</span>
+          <span style="color:var(--green)">Alcanza: ${fmtNum(mc.probTarget,1)}%</span>
+        </div>
+      </div>`;
+  }
+
+  if (mc) renderMCChart();
+}
+
+function renderMCChart() {
+  const ctx = document.getElementById('mc-chart'); if (!ctx || !state.mc) return;
+  if (charts['mc']) { charts['mc'].destroy(); }
+  const mc=state.mc, p=state.plan;
+  const len = mc.paths[0]?.length || 0;
+  const datasets = mc.paths.map(path=>({
+    data: path,
+    borderColor: path[path.length-1]>=p.target?'rgba(0,229,160,0.2)':'rgba(255,77,109,0.15)',
+    borderWidth:1, pointRadius:0, tension:0.2,
+  }));
+  datasets.push({ data: Array(len).fill(p.target), borderColor:'#3b82f6', borderDash:[6,4], borderWidth:2, pointRadius:0, label:'Objetivo' });
+  charts['mc'] = new Chart(ctx, {
+    type:'line', data:{ labels: Array.from({length:len},(_,i)=>i), datasets },
+    options:{ responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{ legend:{display:false}, tooltip:{enabled:false} },
+      scales:{
+        x:{ grid:{color:'rgba(255,255,255,0.03)'}, ticks:{color:'#6b7280',font:{size:10}} },
+        y:{ grid:{color:'rgba(255,255,255,0.03)'}, ticks:{color:'#6b7280',font:{size:10},callback:v=>fmtUSD(v)} }
+      }
+    }
+  });
+}
+
+// ─── CHARTS PAGE ─────────────────────────────────────────────────────────────
+function getEquityData() {
+  const p=state.plan; let cap=p.initial;
+  const real=[{x:0,y:cap}]; const target=[{x:0,y:p.initial}];
+  for(let i=0;i<p.totalTrades;i++) target.push({x:i+1,y:getExpectedCapital(i+1)});
+  for(let i=0;i<state.trades.length;i++){ cap*=(1+state.trades[i].pct/100); real.push({x:i+1,y:cap}); }
+  return {real,target};
+}
+
+function renderDashEquityChart() {
+  const ctx=document.getElementById('dash-equity-chart'); if(!ctx)return;
+  if(charts['dash-eq']){charts['dash-eq'].destroy();}
+  const {real,target}=getEquityData();
+  const trim=target.slice(0,Math.max(real.length+5,30));
+  charts['dash-eq']=new Chart(ctx,{type:'line',data:{datasets:[
+    {label:'Objetivo',data:trim,borderColor:'#3b82f6',borderDash:[5,3],borderWidth:1.5,pointRadius:0,tension:0.3,parsing:{xAxisKey:'x',yAxisKey:'y'}},
+    {label:'Real',data:real,borderColor:'#00e5a0',borderWidth:2,pointRadius:real.length<40?3:0,pointBackgroundColor:'#00e5a0',tension:0.3,parsing:{xAxisKey:'x',yAxisKey:'y'}}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1e28',borderColor:'#2a2e3d',borderWidth:1}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10}}},
+            y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10},callback:v=>fmtUSD(v)}}}}
+  });
+}
+
+function renderDashDistChart() {
+  const ctx=document.getElementById('dash-dist-chart'); if(!ctx)return;
+  if(charts['dash-dist']){charts['dash-dist'].destroy();}
+  if(!state.trades.length)return;
+  const bins={};
+  state.trades.forEach(t=>{ const b=Math.floor(t.pct/2)*2; bins[b]=(bins[b]||0)+1; });
+  const keys=Object.keys(bins).sort((a,b)=>a-b);
+  charts['dash-dist']=new Chart(ctx,{type:'bar',data:{
+    labels:keys.map(k=>k+'%'),
+    datasets:[{data:keys.map(k=>bins[k]),backgroundColor:keys.map(k=>parseFloat(k)>=0?'rgba(0,229,160,0.6)':'rgba(255,77,109,0.6)'),borderRadius:3,borderWidth:0}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{color:'#6b7280',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10}}}}}
+  });
+}
+
+function renderFullEquity() {
+  const ctx=document.getElementById('full-equity'); if(!ctx)return;
+  if(charts['f-eq']){charts['f-eq'].destroy();}
+  const {real,target}=getEquityData();
+  charts['f-eq']=new Chart(ctx,{type:'line',data:{datasets:[
+    {label:'Objetivo',data:target,borderColor:'#3b82f6',borderDash:[5,3],borderWidth:1.5,pointRadius:0,tension:0.3,parsing:{xAxisKey:'x',yAxisKey:'y'}},
+    {label:'Real',data:real,borderColor:'#00e5a0',borderWidth:2.5,pointRadius:real.length<60?4:0,pointBackgroundColor:'#00e5a0',fill:true,backgroundColor:'rgba(0,229,160,0.05)',tension:0.3,parsing:{xAxisKey:'x',yAxisKey:'y'}}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1e28',borderColor:'#2a2e3d',borderWidth:1}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10}},title:{display:true,text:'Trade #',color:'#6b7280'}},
+            y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10},callback:v=>fmtUSD(v)}}}}
+  });
+}
+
+function renderFullDrawdown() {
+  const ctx=document.getElementById('full-drawdown'); if(!ctx)return;
+  if(charts['f-dd']){charts['f-dd'].destroy();}
+  let peak=state.plan.initial, cap=state.plan.initial; const dd=[0];
+  for(const t of state.trades){cap*=(1+t.pct/100);if(cap>peak)peak=cap;dd.push(-((peak-cap)/peak*100));}
+  charts['f-dd']=new Chart(ctx,{type:'line',data:{labels:dd.map((_,i)=>i),datasets:[{label:'Drawdown',data:dd,borderColor:'#ff4d6d',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(255,77,109,0.1)',tension:0.2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10}}},
+              y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10},callback:v=>fmtNum(v,1)+'%'}}}}
+  });
+}
+
+function renderFullHistogram() {
+  const ctx=document.getElementById('full-histogram'); if(!ctx)return;
+  if(charts['f-hist']){charts['f-hist'].destroy();}
+  if(!state.trades.length)return;
+  const bins={};
+  state.trades.forEach(t=>{const b=Math.floor(t.pct)+0.5;bins[b]=(bins[b]||0)+1;});
+  const keys=Object.keys(bins).sort((a,b)=>a-b);
+  charts['f-hist']=new Chart(ctx,{type:'bar',data:{
+    labels:keys.map(k=>parseFloat(k).toFixed(1)+'%'),
+    datasets:[{label:'Frecuencia',data:keys.map(k=>bins[k]),backgroundColor:keys.map(k=>parseFloat(k)>=0?'rgba(0,229,160,0.7)':'rgba(255,77,109,0.7)'),borderRadius:4,borderWidth:0}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{color:'#6b7280',font:{size:10},maxRotation:45}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10}}}}}
+  });
+}
+
+function renderFullBar() {
+  const ctx=document.getElementById('full-bar'); if(!ctx)return;
+  if(charts['f-bar']){charts['f-bar'].destroy();}
+  const T=state.trades;
+  charts['f-bar']=new Chart(ctx,{type:'bar',data:{
+    labels:T.map((_,i)=>'#'+(i+1)),
+    datasets:[{label:'Resultado %',data:T.map(t=>t.pct),backgroundColor:T.map(t=>t.pct>=0?'rgba(0,229,160,0.7)':'rgba(255,77,109,0.7)'),borderRadius:3,borderWidth:0}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{color:'#6b7280',font:{size:9}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{size:10},callback:v=>fmtNum(v,1)+'%'}}}}
+  });
+}
+
+// ─── EXPORT ──────────────────────────────────────────────────────────────────
+function exportCSV() {
+  if(!state.trades.length){alert('Sin trades');return;}
+  let csv='Trade,Fecha,Activo,Dir,Resultado%,Resultado$,Capital,Notas\n';
+  let cap=state.plan.initial;
+  state.trades.forEach((t,i)=>{cap*=(1+t.pct/100);csv+=`${i+1},${t.date},${t.asset},${t.dir},${t.pct.toFixed(2)},${t.usd.toFixed(2)},${cap.toFixed(2)},"${t.notes}"\n`;});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='trading-goal-tracker.csv'; a.click();
+}
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+(function init() {
+  const today = new Date();
+  const end   = new Date(today); end.setDate(end.getDate()+183);
+  document.getElementById('cfg-start').value = today.toISOString().split('T')[0];
+  document.getElementById('cfg-end').value   = end.toISOString().split('T')[0];
+  document.getElementById('trade-date').value = today.toISOString().split('T')[0];
+  recalcPlan();
+})();
+</script>
+</body>
+</html>
